@@ -198,3 +198,21 @@ describe('GradesService.batchUpsert', () => {
     });
   });
 });
+
+describe('GradesService - gestor que também leciona', () => {
+  const manager = { ...otherTeacher, roles: ['COORDINATOR', 'TEACHER'] };
+
+  it('continua lançando e corrigindo notas individuais', async () => {
+    const { service, create } = setup();
+    await service.create({ ...dto, type: 'AV1' }, manager);
+    await expect(service.remove('g1', 'x', manager)).resolves.toBeDefined();
+    expect(create).toHaveBeenCalled();
+  });
+
+  it('no lote, mantém a restrição que já existia', async () => {
+    const { service } = setup();
+    await expect(
+      service.batchUpsert({ ...batch, type: 'AV1' }, manager),
+    ).rejects.toThrow(ForbiddenException);
+  });
+});

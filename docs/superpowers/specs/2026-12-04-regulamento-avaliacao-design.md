@@ -48,7 +48,8 @@ Em oferta `REGULATION`:
 Em oferta `LEGACY`: igual a hoje; `type` é rejeitado (400).
 
 Permissões (item 12), em criar, alterar, excluir e lote:
-- usuário com papel TEACHER só opera nas próprias ofertas (mesma condição já usada no lote);
+- usuário com papel TEACHER só opera nas próprias ofertas. No lançamento individual, quem também é
+  ADMIN ou COORDINATOR não é restringido; o lote mantém a condição que já tinha;
 - nota e matrícula-disciplina precisam ser da instituição do usuário;
 - no lote, cada `enrollmentSubjectId` precisa pertencer à `classSubjectId` enviada.
 

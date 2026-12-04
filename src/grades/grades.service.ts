@@ -59,6 +59,18 @@ function requireType(type?: GradeType): GradeType {
   return type;
 }
 
+// Lançamento individual: admin e coordenação seguem como antes, mesmo
+// quando o usuário também tem o papel de professor.
+function assertCanGrade(
+  classSubject: { teacherId: string | null },
+  user: any,
+): void {
+  if (user.roles?.includes('ADMIN') || user.roles?.includes('COORDINATOR')) {
+    return;
+  }
+  assertTeaches(classSubject, user);
+}
+
 @Injectable()
 export class GradesService {
   constructor(private prisma: PrismaService) {}
@@ -79,7 +91,7 @@ export class GradesService {
     if (!enrollmentSubject) {
       throw new NotFoundException('Matrícula na disciplina não encontrada.');
     }
-    assertTeaches(enrollmentSubject.classSubject, user);
+    assertCanGrade(enrollmentSubject.classSubject, user);
 
     const data = {
       institutionId: user.institutionId,
@@ -165,7 +177,7 @@ export class GradesService {
     });
 
     if (!grade) throw new NotFoundException('Nota não encontrada.');
-    assertTeaches(grade.enrollmentSubject.classSubject, user);
+    assertCanGrade(grade.enrollmentSubject.classSubject, user);
     return grade;
   }
 
