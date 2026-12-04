@@ -15,12 +15,21 @@ export const reportCardSelect = {
   },
   classSubject: {
     select: {
+      gradingMode: true,
       subject: { select: { name: true, code: true, workload: true } },
       teacher: { select: { fullName: true } },
     },
   },
   grades: {
-    select: { name: true, value: true, period: true, date: true },
+    select: {
+      name: true,
+      value: true,
+      period: true,
+      date: true,
+      type: true,
+      attempt: true,
+      weight: true,
+    },
     orderBy: [{ period: 'asc' }, { date: 'asc' }, { name: 'asc' }],
   },
   attendances: { select: { isPresent: true } },
