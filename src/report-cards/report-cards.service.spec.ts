@@ -1,4 +1,5 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser, ReportCardsService } from './report-cards.service';
 
@@ -31,9 +32,13 @@ const row = {
   attendances: [],
 };
 
+interface FindArgs {
+  where: Prisma.EnrollmentSubjectWhereInput;
+}
+
 describe('ReportCardsService', () => {
-  const findStudent = jest.fn();
-  const findRows = jest.fn();
+  const findStudent = jest.fn<Promise<typeof student | null>, [unknown]>();
+  const findRows = jest.fn<Promise<(typeof row)[]>, [FindArgs]>();
   const service = new ReportCardsService({
     student: { findFirst: findStudent },
     enrollmentSubject: { findMany: findRows },
@@ -45,7 +50,8 @@ describe('ReportCardsService', () => {
     findRows.mockResolvedValue([row]);
   });
 
-  const enrollmentFilter = () => findRows.mock.calls[0][0].where.enrollment;
+  const enrollmentFilter = () =>
+    findRows.mock.calls[0][0].where.enrollment as Prisma.EnrollmentWhereInput;
 
   it('usa o ano mais recente quando não informado', async () => {
     const result = await service.getStudentReportCard('s1', user({}));
@@ -56,10 +62,11 @@ describe('ReportCardsService', () => {
 
   it('restringe à instituição e ignora matrículas canceladas', async () => {
     await service.getStudentReportCard('s1', user({}));
-    expect(findStudent.mock.calls[0][0].where).toEqual({
-      id: 's1',
-      institutionId: 'i1',
-    });
+    expect(findStudent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 's1', institutionId: 'i1' },
+      }),
+    );
     expect(findRows.mock.calls[0][0].where.institutionId).toBe('i1');
     expect(enrollmentFilter()).toEqual({
       studentId: 's1',

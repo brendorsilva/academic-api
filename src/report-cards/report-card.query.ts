@@ -21,7 +21,7 @@ export const reportCardSelect = {
   },
   grades: {
     select: { name: true, value: true, period: true, date: true },
-    orderBy: [{ period: 'asc' }, { date: 'asc' }],
+    orderBy: [{ period: 'asc' }, { date: 'asc' }, { name: 'asc' }],
   },
   attendances: { select: { isPresent: true } },
 } satisfies Prisma.EnrollmentSubjectSelect;
