@@ -18,12 +18,13 @@ import { EnrollmentsService } from './enrollments.service';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
-import { Roles } from 'src/auth/roles.decorator';
+import { Roles } from '../auth/roles.decorator';
 import { Role } from '@prisma/client';
+import { RolesGuard } from '../auth/roles.guard';
 
 @ApiTags('Enrollments (Matrículas)')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('enrollments')
 export class EnrollmentsController {
   constructor(private readonly enrollmentsService: EnrollmentsService) {}
@@ -48,12 +49,14 @@ export class EnrollmentsController {
   }
 
   @Get(':id')
+  @Roles(Role.ADMIN, Role.COORDINATOR, Role.STUDENT)
   @ApiOperation({ summary: 'Detalhes completos de uma Matrícula' })
   findOne(@Param('id') id: string, @CurrentUser() user: any) {
     return this.enrollmentsService.findOne(id, user);
   }
 
   @Delete(':id')
+  @Roles(Role.ADMIN, Role.COORDINATOR)
   @ApiOperation({
     summary: 'Cancelar/Excluir Matrícula (Apenas para correção de erros)',
   })

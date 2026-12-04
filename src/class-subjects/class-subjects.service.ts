@@ -117,6 +117,17 @@ export class ClassSubjectsService {
       };
     }
 
+    // O detalhe traz alunos e notas: professor só abre a própria oferta.
+    const roles: string[] = currentUser.roles ?? [];
+    if (
+      roles.includes('TEACHER') &&
+      !roles.includes('ADMIN') &&
+      !roles.includes('COORDINATOR')
+    ) {
+      // '' não casa com nenhum registro; undefined removeria o filtro.
+      whereClause.teacherId = currentUser.teacherId ?? '';
+    }
+
     const classSubject = await this.prisma.classSubject.findFirst({
       where: whereClause,
       include: {
