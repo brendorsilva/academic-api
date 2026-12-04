@@ -20,15 +20,19 @@ import { CreateClassSubjectDto } from './dto/create-class-subject.dto';
 import { UpdateClassSubjectDto } from './dto/update-class-subject.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
+import { Role } from '@prisma/client';
 
 @ApiTags('Class Subjects (Ofertas de Disciplinas)')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('class-subjects')
 export class ClassSubjectsController {
   constructor(private readonly classSubjectsService: ClassSubjectsService) {}
 
   @Post()
+  @Roles(Role.ADMIN, Role.COORDINATOR)
   @ApiOperation({
     summary: 'Vincular uma disciplina a uma turma (Criar Oferta)',
   })
@@ -41,6 +45,7 @@ export class ClassSubjectsController {
   }
 
   @Get()
+  @Roles(Role.ADMIN, Role.COORDINATOR, Role.TEACHER)
   @ApiOperation({
     summary: 'Listar ofertas de disciplinas (com filtro opcional por Turma)',
   })
@@ -53,12 +58,14 @@ export class ClassSubjectsController {
   }
 
   @Get(':id')
+  @Roles(Role.ADMIN, Role.COORDINATOR, Role.TEACHER)
   @ApiOperation({ summary: 'Procurar uma oferta específica' })
   findOne(@Param('id') id: string, @CurrentUser() user: any) {
     return this.classSubjectsService.findOne(id, user);
   }
 
   @Patch(':id')
+  @Roles(Role.ADMIN, Role.COORDINATOR)
   @ApiOperation({
     summary: 'Atualizar dados da oferta (ex: mudar o professor ou sala)',
   })
@@ -72,6 +79,7 @@ export class ClassSubjectsController {
   }
 
   @Delete(':id')
+  @Roles(Role.ADMIN, Role.COORDINATOR)
   @ApiOperation({ summary: 'Excluir uma oferta de disciplina' })
   remove(@Param('id') id: string, @CurrentUser() user: any) {
     return this.classSubjectsService.remove(id, user);
