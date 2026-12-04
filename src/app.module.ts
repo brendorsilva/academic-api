@@ -19,6 +19,7 @@ import { FinancialCategoriesModule } from './financial-categories/financial-cate
 import { FinancialAccountsModule } from './financial-accounts/financial-accounts.module';
 import { FinancialTransactionsModule } from './financial-transactions/financial-transactions.module';
 import { FinancialReportsModule } from './financial-reports/financial-reports.module';
+import { ReportCardsModule } from './report-cards/report-cards.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { FinancialReportsModule } from './financial-reports/financial-reports.mo
     FinancialAccountsModule,
     FinancialTransactionsModule,
     FinancialReportsModule,
+    ReportCardsModule,
   ],
   controllers: [],
   providers: [],
