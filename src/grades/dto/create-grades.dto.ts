@@ -7,11 +7,13 @@ import {
   IsInt,
   IsArray,
   ValidateNested,
+  IsEnum,
   Min,
   Max,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { GradeType } from '@prisma/client';
 
 export class CreateGradeDto {
   @ApiProperty({ example: 'uuid-do-enrollment-subject' })
@@ -19,10 +21,28 @@ export class CreateGradeDto {
   @IsNotEmpty()
   enrollmentSubjectId!: string;
 
-  @ApiProperty({ example: 'AV1', description: 'Nome/rótulo da avaliação' })
+  @ApiPropertyOptional({
+    example: 'Prova 1',
+    description: 'Obrigatório apenas em ofertas LEGACY',
+  })
   @IsString()
   @IsNotEmpty()
-  name!: string;
+  @IsOptional()
+  name?: string;
+
+  @ApiPropertyOptional({
+    enum: GradeType,
+    description: 'Obrigatório em ofertas no regulamento',
+  })
+  @IsEnum(GradeType)
+  @IsOptional()
+  type?: GradeType;
+
+  @ApiPropertyOptional({ example: 1, description: 'Aplicação da RF' })
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  attempt?: number;
 
   @ApiProperty({ example: 8.5, minimum: 0, maximum: 10 })
   @IsNumber()
@@ -88,22 +108,38 @@ export class BatchGradeDto {
   @IsNotEmpty()
   classSubjectId!: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 1,
-    description: 'Período avaliativo (ex: 1 = 1º Bimestre)',
+    description: 'Período avaliativo (obrigatório em ofertas LEGACY)',
   })
   @IsInt()
   @Min(1)
   @Max(4)
-  period!: number;
+  @IsOptional()
+  period?: number;
 
-  @ApiProperty({
-    example: 'AV1',
-    description: 'Nome/rótulo da avaliação para todos os alunos deste lote',
+  @ApiPropertyOptional({
+    example: 'Prova 1',
+    description: 'Nome da avaliação (obrigatório em ofertas LEGACY)',
   })
   @IsString()
   @IsNotEmpty()
-  gradeName!: string;
+  @IsOptional()
+  gradeName?: string;
+
+  @ApiPropertyOptional({
+    enum: GradeType,
+    description: 'Obrigatório em ofertas no regulamento',
+  })
+  @IsEnum(GradeType)
+  @IsOptional()
+  type?: GradeType;
+
+  @ApiPropertyOptional({ example: 1, description: 'Aplicação da RF' })
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  attempt?: number;
 
   @ApiPropertyOptional({ example: 1.0 })
   @IsNumber()

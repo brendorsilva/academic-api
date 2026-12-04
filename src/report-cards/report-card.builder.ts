@@ -1,4 +1,5 @@
 import { EvaluationType } from '@prisma/client';
+import { summarize } from '../grading/grade-summary';
 import type { ReportCardRow } from './report-card.query';
 import type {
   ReportCardAssessmentPeriodDto,
@@ -63,7 +64,10 @@ function assessmentPeriods(
   rows: ReportCardRow[],
 ): ReportCardAssessmentPeriodDto[] {
   const { count, unit } = PERIODS[type];
-  const grades = rows.flatMap((row) => row.grades);
+  // Colunas por período só existem para as disciplinas do modelo antigo.
+  const grades = rows
+    .filter((row) => row.classSubject.gradingMode === 'LEGACY')
+    .flatMap((row) => row.grades);
   // Notas fora do intervalo do regime também ganham coluna, para nada sumir.
   const last = Math.max(count, ...grades.map((g) => g.period ?? 0));
 
@@ -83,7 +87,7 @@ function assessmentPeriods(
 }
 
 function toSubject(row: ReportCardRow): ReportCardSubjectDto {
-  const { subject, teacher } = row.classSubject;
+  const { subject, teacher, gradingMode } = row.classSubject;
   const totalClasses = row.attendances.length;
   const absences = row.attendances.filter((a) => !a.isPresent).length;
 
@@ -92,11 +96,15 @@ function toSubject(row: ReportCardRow): ReportCardSubjectDto {
     code: subject.code,
     workload: subject.workload,
     teacherName: teacher?.fullName ?? null,
+    gradingMode,
+    summary: summarize(gradingMode, row.grades),
     grades: row.grades.map((g) => ({
       name: g.name,
       value: g.value,
       period: g.period,
       date: g.date.toISOString().slice(0, 10),
+      type: g.type,
+      attempt: g.attempt,
     })),
     attendance: {
       totalClasses,

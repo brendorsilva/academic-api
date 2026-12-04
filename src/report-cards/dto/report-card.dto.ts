@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { GradeType, GradingMode } from '@prisma/client';
 
 export class ReportCardStudentDto {
   @ApiProperty() id!: string;
@@ -20,6 +21,28 @@ export class ReportCardGradeDto {
   @ApiProperty({ example: 8.5 }) value!: number;
   @ApiProperty({ type: Number, nullable: true }) period!: number | null;
   @ApiProperty({ example: '2026-03-10' }) date!: string;
+  @ApiProperty({ enum: GradeType, nullable: true }) type!: GradeType | null;
+  @ApiProperty({ example: 1 }) attempt!: number;
+}
+
+export class ReportCardRecoveryDto {
+  @ApiProperty() attempt!: number;
+  @ApiProperty() value!: number;
+}
+
+export class ReportCardSummaryDto {
+  @ApiProperty({ type: Number, nullable: true }) av1!: number | null;
+  @ApiProperty({ type: Number, nullable: true }) r1!: number | null;
+  @ApiProperty({ type: Number, nullable: true }) av2!: number | null;
+  @ApiProperty({ type: Number, nullable: true }) average!: number | null;
+  @ApiProperty({ type: [ReportCardRecoveryDto] })
+  rf!: ReportCardRecoveryDto[];
+  @ApiProperty({ type: Number, nullable: true }) finalGrade!: number | null;
+  @ApiProperty({
+    enum: ['APPROVED', 'RECOVERY', 'IN_PROGRESS'],
+    nullable: true,
+  })
+  status!: 'APPROVED' | 'RECOVERY' | 'IN_PROGRESS' | null;
 }
 
 export class ReportCardAttendanceDto {
@@ -34,6 +57,8 @@ export class ReportCardSubjectDto {
   @ApiProperty() code!: string;
   @ApiProperty() workload!: number;
   @ApiProperty({ type: String, nullable: true }) teacherName!: string | null;
+  @ApiProperty({ enum: GradingMode }) gradingMode!: GradingMode;
+  @ApiProperty() summary!: ReportCardSummaryDto;
   @ApiProperty({ type: [ReportCardGradeDto] }) grades!: ReportCardGradeDto[];
   @ApiProperty() attendance!: ReportCardAttendanceDto;
 }

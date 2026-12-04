@@ -1,3 +1,4 @@
+import type { GradeType } from '@prisma/client';
 import {
   availableYears,
   buildTerms,
@@ -16,6 +17,8 @@ function makeRow(
     evaluationType?: 'BIMESTRAL' | 'TRIMESTRAL' | 'SEMESTRAL' | 'ANUAL';
     grades?: [string, number, number | null][];
     attendances?: boolean[];
+    mode?: 'LEGACY' | 'REGULATION';
+    typed?: [GradeType, number][];
   } = {},
 ): ReportCardRow {
   const o = {
@@ -27,6 +30,8 @@ function makeRow(
     evaluationType: 'SEMESTRAL' as const,
     grades: [] as [string, number, number | null][],
     attendances: [] as boolean[],
+    mode: 'LEGACY' as 'LEGACY' | 'REGULATION',
+    typed: [] as [GradeType, number][],
     ...overrides,
   };
 
@@ -43,15 +48,30 @@ function makeRow(
       },
     },
     classSubject: {
+      gradingMode: o.mode,
       subject: { name: o.subject, code: 'LOG', workload: 60 },
       teacher: o.teacher ? { fullName: o.teacher } : null,
     },
-    grades: o.grades.map(([name, value, period]) => ({
-      name,
-      value,
-      period,
-      date: date('2026-03-10'),
-    })),
+    grades: [
+      ...o.grades.map(([name, value, period]) => ({
+        name,
+        value,
+        period,
+        date: date('2026-03-10'),
+        type: null,
+        attempt: 1,
+        weight: 1,
+      })),
+      ...o.typed.map(([type, value]) => ({
+        name: type,
+        value,
+        period: null,
+        date: date('2026-03-10'),
+        type,
+        attempt: 1,
+        weight: 1,
+      })),
+    ],
     attendances: o.attendances.map((isPresent) => ({ isPresent })),
   };
 }
@@ -153,5 +173,47 @@ describe('buildTerms', () => {
       2026,
     );
     expect(term.subjects.map((s) => s.name)).toEqual(['Ética', 'Teologia']);
+  });
+});
+
+describe('buildTerms - média e regulamento', () => {
+  it('disciplina antiga tem média de todas as notas e nenhuma situação', () => {
+    const [term] = buildTerms(
+      [
+        makeRow({
+          grades: [
+            ['P1', 10, 1],
+            ['Trabalho', 9, null],
+          ],
+        }),
+      ],
+      2026,
+    );
+
+    expect(term.subjects[0]).toMatchObject({
+      gradingMode: 'LEGACY',
+      summary: { average: 9.5, status: null },
+    });
+  });
+
+  it('notas do regulamento não criam coluna "Sem período"', () => {
+    const [term] = buildTerms(
+      [
+        makeRow({
+          mode: 'REGULATION',
+          typed: [
+            ['AV1', 5],
+            ['AV2', 7],
+          ],
+        }),
+      ],
+      2026,
+    );
+
+    expect(term.assessmentPeriods.map((p) => p.period)).toEqual([1, 2]);
+    expect(term.subjects[0].summary).toMatchObject({
+      average: 6,
+      status: 'APPROVED',
+    });
   });
 });

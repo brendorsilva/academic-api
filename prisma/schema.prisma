@@ -255,6 +255,7 @@ model ClassSubject {
   classGroupId    String
   subjectId       String
   teacherId       String?  // Relacionamento com o ID do Professor
+  gradingMode     GradingMode @default(REGULATION) // LEGACY = já tinha notas antes do regulamento
   room            String?  // Ex: "Sala 204", "Laboratório B"
   totalSeats      Int      // Limite de alunos para esta matéria específica
   occupiedSeats   Int      @default(0) // Controlado automaticamente pelo backend depois
@@ -428,12 +429,16 @@ model Grade {
   date                DateTime          @db.Date
   period              Int?              // Período avaliativo: 1, 2, 3 ou 4 (bimestre/trimestre/semestre)
 
+  type                GradeType?        // null nas ofertas LEGACY
+  attempt             Int               @default(1) // aplicação (só a RF repete)
+
   enrollmentSubject   EnrollmentSubject @relation(fields: [enrollmentSubjectId], references: [id])
   auditLogs           GradeAuditLog[]
 
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
 
+  @@unique([enrollmentSubjectId, type, attempt])
   @@map("grades")
 }
 
@@ -540,6 +545,18 @@ enum AuditAction {
   CREATED
   UPDATED
   DELETED
+}
+
+enum GradingMode {
+  LEGACY
+  REGULATION
+}
+
+enum GradeType {
+  AV1
+  AV2
+  R1
+  RF
 }
 
 enum EvaluationType {
