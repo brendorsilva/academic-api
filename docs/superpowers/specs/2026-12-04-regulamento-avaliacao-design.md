@@ -1,6 +1,6 @@
 # Regulamento de avaliação (AV1, AV2, R1, RF), média no boletim e assinatura
 
-Data: 2026-12-04 · Repositórios: `academic-api`, `academic-web` · Status: **aguardando aprovação**
+Data: 2026-12-04 · Repositórios: `academic-api`, `academic-web` · Status: **aprovado em 04/12/2026**
 
 ## Objetivo
 Aplicar o regulamento do Instituto São João Newman às disciplinas ainda sem nota, mostrar a média
